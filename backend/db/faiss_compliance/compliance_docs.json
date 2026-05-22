@@ -1,0 +1,147 @@
+[
+  {
+    "id": "dgca_weight_001",
+    "text": "Under DGCA UAS Rules 2021, drones are classified by weight: Nano (under 250g), Micro (250g-2kg), Small (2kg-25kg), Medium (25kg-150kg), Large (above 150kg). Commercial delivery drones carrying cargo must be registered under the Small or Medium category. Maximum payload for commercial drone delivery is 25 kg under current DGCA approval for Remotely Piloted Aircraft Systems (RPAS). Any shipment exceeding 25 kg is NOT eligible for drone delivery without special DGCA heavy-lift approval.",
+    "metadata": {
+      "category": "weight_limit",
+      "authority": "DGCA",
+      "rule": "UAS_Rules_2021",
+      "max_payload_kg": 25
+    }
+  },
+  {
+    "id": "dgca_weight_002",
+    "text": "Drones carrying hazardous materials, flammable liquids, explosives, or radioactive materials are strictly prohibited under DGCA regulations regardless of weight. Shipments containing lithium batteries exceeding 100Wh must obtain special DGCA dangerous goods approval before drone transport.",
+    "metadata": {
+      "category": "weight_limit",
+      "authority": "DGCA",
+      "rule": "Dangerous_Goods"
+    }
+  },
+  {
+    "id": "dgca_airspace_001",
+    "text": "Drone operations in India are restricted to three airspace zones: Green Zone (operations up to 400 feet AGL permitted without ATC clearance), Yellow Zone (200-400 feet, requires ATC permission via Digital Sky platform), Red Zone (prohibited airspace). All commercial drone deliveries must operate within Green Zone unless ATC clearance is obtained. Operations within 8 km of any airport boundary are restricted Red Zone.",
+    "metadata": {
+      "category": "airspace",
+      "authority": "DGCA",
+      "rule": "Airspace_Classification"
+    }
+  },
+  {
+    "id": "dgca_airspace_002",
+    "text": "No drone operations are permitted within 5 km radius of international airports, 3 km of domestic airports, 25 km of international borders, and 3 km of military installations. Drone flights over national highways, state highways, and major expressways above 400 feet require DGCA special approval. Urban operations above 200 feet require BVLOS (Beyond Visual Line of Sight) approval.",
+    "metadata": {
+      "category": "airspace",
+      "authority": "DGCA",
+      "rule": "No_Fly_Zones"
+    }
+  },
+  {
+    "id": "dgca_weather_001",
+    "text": "DGCA mandates all drone operations must be suspended when: wind speed exceeds 40 km/h at operational altitude, visibility drops below 500 meters due to fog, rain, or smog, rainfall intensity exceeds 5 mm per hour, temperature falls below 0°C or exceeds 45°C at take-off location, or during thunderstorm or lightning warnings issued by IMD. Operations must cease immediately if in-flight wind gust exceeds 50 km/h.",
+    "metadata": {
+      "category": "weather_limits",
+      "authority": "DGCA",
+      "rule": "Meteorological_Requirements"
+    }
+  },
+  {
+    "id": "dgca_weather_002",
+    "text": "Drone operations are strictly prohibited during cyclone warnings (any category), when IMD issues Orange or Red weather alerts for the operational region, during hailstorm conditions, or when sandstorm/dust storm visibility falls below 1 km. Night operations between sunset and sunrise require BVLOS approval and anti-collision lights. Monsoon season operations require enhanced pilot certification.",
+    "metadata": {
+      "category": "weather_limits",
+      "authority": "DGCA",
+      "rule": "Adverse_Weather_Protocol"
+    }
+  },
+  {
+    "id": "dgca_certification_001",
+    "text": "All commercial drone pilots must hold a valid Remote Pilot Certificate (RPC) issued by DGCA. The RPC requires: minimum age of 18 years, Class 2 medical fitness certificate, theoretical knowledge exam with minimum 75% score, practical flight test with at least 25 hours logged flight time. RPC must be renewed every 5 years. Operations without valid RPC attract penalties up to Rs. 1 lakh and imprisonment up to 1 year.",
+    "metadata": {
+      "category": "pilot_certification",
+      "authority": "DGCA",
+      "rule": "Remote_Pilot_Certificate"
+    }
+  },
+  {
+    "id": "dgca_certification_002",
+    "text": "Drone operators must obtain Unique Identification Number (UIN) for each drone from DGCA Digital Sky platform. Commercial operations require Unmanned Aircraft Operator Permit (UAOP). UAOP application requires: proof of UIN for each drone, insurance certificate (minimum Rs. 10 lakh third-party liability), security clearance from Ministry of Home Affairs, and operator training certificate. UAOP must be renewed annually.",
+    "metadata": {
+      "category": "operator_permit",
+      "authority": "DGCA",
+      "rule": "UAOP_Requirements"
+    }
+  },
+  {
+    "id": "dgca_flightplan_001",
+    "text": "All commercial drone delivery operations must file a flight plan on the Digital Sky Platform (digitalsky.dgca.gov.in) minimum 24 hours before flight. The flight plan must include: take-off and landing coordinates, planned route waypoints, estimated flight duration, payload description and weight, pilot RPC number, and drone UIN. Emergency flight plans for critical medical/disaster relief may be approved within 2 hours.",
+    "metadata": {
+      "category": "flight_plan",
+      "authority": "DGCA",
+      "rule": "Digital_Sky_FlightPlan"
+    }
+  },
+  {
+    "id": "dgca_flightplan_002",
+    "text": "BVLOS (Beyond Visual Line of Sight) operations require separate BVLOS approval from DGCA in addition to standard UAOP. BVLOS approval requires: real-time tracking system with ATC integration, detect-and-avoid technology, encrypted communication link with range greater than operational distance, and third-party safety audit. Maximum approved BVLOS range is 100 km per approval. All urban BVLOS operations require MHA security clearance.",
+    "metadata": {
+      "category": "bvlos",
+      "authority": "DGCA",
+      "rule": "BVLOS_Approval"
+    }
+  },
+  {
+    "id": "dgca_urban_001",
+    "text": "Drone deliveries in densely populated urban areas (population density > 400 persons/sq km) require: local Municipal Corporation NOC, enhanced hull insurance (minimum Rs. 50 lakh), real-time geo-fencing capability, automatic return-to-home function on signal loss, and parachute recovery system for drones above 10 kg. Flying over crowds, public gatherings, stadiums, or protest sites is strictly prohibited at all times.",
+    "metadata": {
+      "category": "urban_ops",
+      "authority": "DGCA",
+      "rule": "Urban_Operations"
+    }
+  },
+  {
+    "id": "dgca_urban_002",
+    "text": "Drone landing zones in urban areas must be: minimum 10 metres from any building or structure, clearly marked with drone landing indicator, free from overhead cables and obstructions, with minimum 20 metres unobstructed approach path. No landing on rooftops without structural engineer certification. Delivery to residential balconies requires explicit resident consent filed with the operator.",
+    "metadata": {
+      "category": "urban_ops",
+      "authority": "DGCA",
+      "rule": "Landing_Zone_Requirements"
+    }
+  },
+  {
+    "id": "dgca_privacy_001",
+    "text": "Drones equipped with cameras must comply with Personal Data Protection Bill guidelines. Collection of images/video of private property without consent is prohibited. Delivery drones must disable all non-essential cameras during flight except for navigation sensors. All flight data including GPS tracks, payload data, and delivery confirmations must be stored securely for minimum 90 days and made available to DGCA on request.",
+    "metadata": {
+      "category": "privacy",
+      "authority": "DGCA",
+      "rule": "Data_Privacy"
+    }
+  },
+  {
+    "id": "state_rules_001",
+    "text": "Several Indian states have additional drone regulations: Maharashtra requires Mumbai Metropolitan Region Development Authority (MMRDA) NOC for operations in MMR zone. Delhi requires Delhi Police Special Branch clearance for any drone operation within NDMC limits. Tamil Nadu requires state government approval for drone operations within 10 km of coastal areas. Karnataka has banned drone operations within 5 km of IT parks without STPI approval.",
+    "metadata": {
+      "category": "state_rules",
+      "authority": "State_Govts",
+      "rule": "State_Specific_Regs"
+    }
+  },
+  {
+    "id": "state_rules_002",
+    "text": "During Indian Premier League (IPL), national elections, Republic Day, Independence Day, and major state festivals, DGCA issues temporary flight restrictions (TFRs). All drone operations within affected airspace are suspended for the duration of TFR. Operators must check NOTAM (Notice to Airmen) bulletins on AAI website before each flight. Violations during TFR periods attract immediate UAOP suspension.",
+    "metadata": {
+      "category": "state_rules",
+      "authority": "DGCA_AAI",
+      "rule": "Temporary_Flight_Restrictions"
+    }
+  },
+  {
+    "id": "dgca_insurance_001",
+    "text": "Mandatory insurance requirements for commercial drone delivery: Third-party liability insurance minimum Rs. 10 lakh per incident for drones under 25 kg, Rs. 1 crore for drones 25-150 kg. Hull insurance for the drone itself is recommended but not mandated. Cargo insurance for shipment value must be obtained separately. Insurance certificate must be uploaded to Digital Sky platform before each UAOP renewal.",
+    "metadata": {
+      "category": "insurance",
+      "authority": "DGCA_IRDAI",
+      "rule": "Insurance_Requirements"
+    }
+  }
+]

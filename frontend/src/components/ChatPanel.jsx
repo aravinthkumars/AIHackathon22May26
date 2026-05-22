@@ -80,6 +80,61 @@ function DroneModelBadge({ model, score }) {
   );
 }
 
+// ---- Live Weather MCP Card ----
+function WeatherMcpCard({ weather }) {
+  if (!weather || !weather.route_weather_alert) return null;
+
+  const alertColor = {
+    GREEN: '#10b981',
+    YELLOW: '#f59e0b',
+    ORANGE: '#f97316',
+    RED: '#ef4444'
+  }[weather.route_weather_alert] || '#94a3b8';
+
+  return (
+    <div className="data-card">
+      <div className="data-card-title">🌤️ Weather MCP Live Tool</div>
+      <div style={{ fontSize: '13px', color: '#e2e8f0', fontWeight: 700 }}>
+        Route Alert: <span style={{ color: alertColor }}>{weather.route_weather_alert}</span>
+        <span style={{ color: '#64748b' }}> · Risk {weather.route_weather_risk_score}/100</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+        {[weather.origin, weather.destination].filter(Boolean).map((point, i) => (
+          <div key={i} style={{ background: '#1e293b', borderRadius: '8px', padding: '8px' }}>
+            <div style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase' }}>{point.role}</div>
+            <div style={{ fontSize: '12px', color: '#f1f5f9', fontWeight: 700 }}>{point.city}</div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '3px' }}>
+              {point.condition} · {point.temperature_c}°C · Wind {point.wind_kmph} km/h
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---- Compliance Badge ----
+function ComplianceBadge({ status, violations, summary }) {
+  const styles = {
+    COMPLIANT:     { bg: 'rgba(16,185,129,0.1)', color: '#10b981', border: 'rgba(16,185,129,0.3)', icon: '⚖️ ✅', label: 'DGCA Compliant' },
+    NON_COMPLIANT: { bg: 'rgba(239,68,68,0.1)',  color: '#ef4444', border: 'rgba(239,68,68,0.3)',  icon: '⚖️ 🚫', label: 'DGCA Non-Compliant' },
+    CONDITIONAL:   { bg: 'rgba(245,158,11,0.1)', color: '#f59e0b', border: 'rgba(245,158,11,0.3)', icon: '⚖️ ⚠️', label: 'DGCA Conditional' },
+    UNKNOWN:       { bg: 'rgba(100,116,139,0.1)', color: '#94a3b8', border: 'rgba(100,116,139,0.3)', icon: '⚖️ ❓', label: 'Compliance Unknown' },
+  };
+  const s = styles[status] || styles['UNKNOWN'];
+  return (
+    <div style={{ padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '600',
+                  background: s.bg, color: s.color, border: `1px solid ${s.border}`, marginTop: '4px' }}>
+      <div>{s.icon} DGCA Regulatory Status: <strong>{s.label}</strong></div>
+      {violations && violations.length > 0 && (
+        <ul style={{ marginTop: '6px', listStyle: 'none', paddingLeft: '0' }}>
+          {violations.map((v, i) => <li key={i} style={{ fontSize: '11px', marginTop: '3px', color: '#fca5a5' }}>{v}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ---- Guardrail Status ----
 function GuardrailStatus({ passed, issues }) {
   return (
@@ -128,6 +183,8 @@ function AiResponseCard({ message }) {
               </div>
             </div>
 
+            <WeatherMcpCard weather={data.live_weather} />
+
             {/* Delay factors */}
             {data.delay_factors && data.delay_factors.length > 0 && (
               <div className="data-card factors-card">
@@ -152,6 +209,13 @@ function AiResponseCard({ message }) {
                 )}
               </div>
             )}
+
+            {/* Compliance status */}
+            <ComplianceBadge
+              status={data.compliance_status}
+              violations={data.compliance_violations || []}
+              summary={data.compliance_summary}
+            />
 
             {/* Guardrail status */}
             <GuardrailStatus
@@ -251,10 +315,10 @@ export default function ChatPanel() {
       {/* ---- AGENT PIPELINE INDICATOR ---- */}
       <div className="pipeline-indicator">
         <span className="pipeline-title">🔗 Agent Pipeline</span>
-        {['Shipment DB', 'Weather RAG', 'Drone Analysis', 'Risk Score', 'Mitigation', 'Guardrail'].map((step, i) => (
+        {['Shipment DB', 'Weather MCP', 'Route RAG', 'Drone Compliance', 'Drone Analysis', 'Risk Score', 'Mitigation', 'Guardrail'].map((step, i) => (
           <React.Fragment key={step}>
             <span className="pipeline-step">{step}</span>
-            {i < 5 && <span className="pipeline-arrow">→</span>}
+            {i < 7 && <span className="pipeline-arrow">→</span>}
           </React.Fragment>
         ))}
       </div>
@@ -279,7 +343,8 @@ export default function ChatPanel() {
             <div className="ai-bubble loading-bubble">
               <div className="agent-progress">
                 <span className="agent-step">🔍 Querying shipment database...</span>
-                <span className="agent-step">🌤️ Retrieving weather & traffic context...</span>
+                <span className="agent-step">🌤️ Calling Weather MCP live tool...</span>
+                <span className="agent-step">📚 Retrieving route/traffic RAG context...</span>
                 <span className="agent-step">🚁 Assessing drone feasibility...</span>
                 <span className="agent-step">📊 Computing delay risk score...</span>
                 <span className="agent-step">🛡️ Generating mitigation plan...</span>

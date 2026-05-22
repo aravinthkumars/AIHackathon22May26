@@ -30,6 +30,10 @@ urllib3==2.2.1
 # Numerical operations (cosine similarity, embeddings)
 numpy==1.26.4
 
+# FAISS: Facebook AI Similarity Search — used for drone compliance RAG
+# faiss-cpu = CPU-only version, no GPU needed for hackathon
+faiss-cpu==1.8.0
+
 # Environment variable loader
 python-dotenv==1.0.1
 

@@ -13,9 +13,11 @@
 #
 # FLOW:
 #   User Query
-#       → Shipment Data Agent   (structured DB lookup)
-#       → Weather/Traffic Agent (RAG vector search)
-#       → Drone Feasibility Agent (rule-based analysis)
+#       → Shipment Data Agent     (structured DB lookup)
+#       → Weather/Traffic Agent   (RAG ChromaDB search)
+#       → Drone Compliance Agent  (FAISS RAG — DGCA check) ← NEW
+#           ├─ COMPLIANT   → Drone Feasibility Agent
+#           └─ NON_COMPLIANT → Delay Prediction Agent (skip drone)
 #       → Delay Prediction Agent  (risk scoring)
 #       → Mitigation Agent        (LLM-driven plan)
 #       → Response Assembler      (builds final prompt)
@@ -41,6 +43,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 # Import all specialist agents
 from agents.shipment_data_agent import run_shipment_data_agent
 from agents.weather_traffic_agent import run_weather_traffic_agent
+from agents.drone_compliance_agent import run_drone_compliance_agent
 from agents.drone_feasibility_agent import run_drone_feasibility_agent
 from agents.delay_prediction_agent import run_delay_prediction_agent
 from agents.mitigation_agent import run_mitigation_agent
@@ -84,9 +87,19 @@ class AgentState(TypedDict):
     shipment_context: str               # Formatted shipment text
     shipment_data: dict                 # Raw shipment dict from SQLite
 
-    # WeatherTrafficAgent outputs
+    # WeatherIntelligenceAgent outputs (Weather MCP + ChromaDB RAG)
     rag_context: str                    # RAG retrieved context text
     retrieved_docs: List[Any]           # List of retrieved ChromaDB docs
+    live_weather: dict                  # MCP-style live weather observations
+    weather_mcp_summary: str            # Human-readable live weather summary
+
+    # DroneComplianceAgent outputs (FAISS RAG — DGCA check)
+    compliance_passed: bool             # True if drone op is legally permitted
+    compliance_status: str              # COMPLIANT / NON_COMPLIANT / CONDITIONAL
+    compliance_violations: List[str]    # List of DGCA violations if any
+    compliance_summary: str             # Human-readable compliance verdict
+    compliance_context: str             # Retrieved FAISS regulation text
+    retrieved_regulations: List[Any]    # FAISS retrieved compliance docs
 
     # DroneFeasibilityAgent outputs
     drone_model: str                    # PURE_DRONE / HYBRID / TRADITIONAL
@@ -230,6 +243,7 @@ def build_agent_graph() -> StateGraph:
     # Each node is an agent function that receives state and returns updated state
     graph.add_node("shipment_data", run_shipment_data_agent)
     graph.add_node("weather_traffic", run_weather_traffic_agent)
+    graph.add_node("drone_compliance", run_drone_compliance_agent)   # NEW: FAISS RAG compliance gate
     graph.add_node("drone_feasibility", run_drone_feasibility_agent)
     graph.add_node("delay_prediction", run_delay_prediction_agent)
     graph.add_node("mitigation", run_mitigation_agent)
@@ -237,12 +251,40 @@ def build_agent_graph() -> StateGraph:
     graph.add_node("guardrail", run_guardrail_agent)
 
     # ---- ADD EDGES (execution order) ----
-    # set_entry_point: first node to execute
     graph.set_entry_point("shipment_data")
 
-    # Sequential pipeline: each agent feeds into the next
     graph.add_edge("shipment_data", "weather_traffic")
-    graph.add_edge("weather_traffic", "drone_feasibility")
+
+    # After weather_traffic → compliance check (always)
+    graph.add_edge("weather_traffic", "drone_compliance")
+
+    # CONDITIONAL ROUTING after compliance:
+    # If COMPLIANT  → run drone_feasibility (full drone assessment)
+    # If FAILED     → skip drone, go straight to delay_prediction
+    def route_after_compliance(state: AgentState) -> str:
+        """
+        LangGraph conditional edge function.
+        Reads compliance result from state and decides next node.
+        COMPLIANT/CONDITIONAL → drone_feasibility
+        NON_COMPLIANT         → delay_prediction (drone blocked)
+        """
+        if state.get("compliance_passed", True):
+            print("   ➡️  Routing: compliance PASSED → drone_feasibility")
+            return "drone_feasibility"
+        else:
+            print("   ➡️  Routing: compliance FAILED → delay_prediction (drone blocked)")
+            return "delay_prediction"
+
+    graph.add_conditional_edges(
+        "drone_compliance",         # source node
+        route_after_compliance,     # routing function
+        {
+            "drone_feasibility": "drone_feasibility",
+            "delay_prediction":  "delay_prediction"
+        }
+    )
+
+    # After drone_feasibility → always delay_prediction
     graph.add_edge("drone_feasibility", "delay_prediction")
     graph.add_edge("delay_prediction", "mitigation")
     graph.add_edge("mitigation", "response_assembler")
@@ -293,11 +335,19 @@ def run_orchestrator(query: str) -> dict:
         "shipment_data": {},
         "rag_context": "",
         "retrieved_docs": [],
+        "live_weather": {},
+        "weather_mcp_summary": "",
         "drone_model": "",
         "drone_feasible": False,
         "drone_score": 0,
         "drone_explanation": "",
         "drone_recommendation": "",
+        "compliance_passed": False,
+        "compliance_status": "UNKNOWN",
+        "compliance_violations": [],
+        "compliance_summary": "",
+        "compliance_context": "",
+        "retrieved_regulations": [],
         "risk_score": 0,
         "risk_label": "LOW",
         "delay_factors": [],
@@ -324,10 +374,16 @@ def run_orchestrator(query: str) -> dict:
         "risk_score": final_state.get("risk_score", 0),
         "risk_label": final_state.get("risk_label", "LOW"),
         "delay_factors": final_state.get("delay_factors", []),
+        "live_weather": final_state.get("live_weather", {}),
+        "weather_mcp_summary": final_state.get("weather_mcp_summary", ""),
         "drone_model": final_state.get("drone_model", "UNKNOWN"),
         "drone_feasible": final_state.get("drone_feasible", False),
         "drone_score": final_state.get("drone_score", 0),
         "drone_recommendation": final_state.get("drone_recommendation", ""),
+        "compliance_passed": final_state.get("compliance_passed", False),
+        "compliance_status": final_state.get("compliance_status", "UNKNOWN"),
+        "compliance_violations": final_state.get("compliance_violations", []),
+        "compliance_summary": final_state.get("compliance_summary", ""),
         "mitigation_plan": final_state.get("mitigation_plan", ""),
         "guardrail_passed": final_state.get("guardrail_passed", False),
         "guardrail_issues": final_state.get("guardrail_issues", []),

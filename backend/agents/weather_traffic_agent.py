@@ -1,13 +1,16 @@
 # ============================================================
 # weather_traffic_agent.py
-# PURPOSE: Retrieves relevant weather, traffic, and route
-#          disruption context from ChromaDB using semantic
-#          (vector similarity) search.
+# PURPOSE: Hybrid Weather Intelligence Agent.
+#          1. Uses MCP-style tool access for live/current weather.
+#          2. Uses ChromaDB RAG for policy, route advisories,
+#             traffic bottlenecks, and historical disruptions.
 #
-# WHY RAG HERE: Weather and traffic data is unstructured text.
-#               We can't do exact SQL lookups. Instead, we
-#               embed the user's query and find the most
-#               semantically similar documents in ChromaDB.
+# WHY HYBRID MCP + RAG:
+#   - Live weather should come from a tool/API because it changes
+#     constantly and must be fresh.
+#   - RAG remains valuable for slower-changing knowledge such as
+#     route advisories, historical disruption patterns, traffic
+#     policies, drone weather thresholds, and mitigation playbooks.
 #
 # EXAMPLE: Query "monsoon delay in Mumbai" → retrieves
 #          documents about NH-48 flooding, drone grounding,
@@ -28,6 +31,7 @@ env_path = os.path.join(os.path.dirname(__file__), "..", ".env")
 load_dotenv(env_path)
 
 import chromadb
+from agents.weather_mcp_tool import get_live_weather_for_route
 
 # ============================================================
 # CONFIGURATION
@@ -147,9 +151,9 @@ def build_rag_context(retrieved_docs: list[dict]) -> str:
     Returns: formatted string ready for LLM consumption
     """
     if not retrieved_docs:
-        return "No relevant weather or traffic data found."
+        return "No relevant route, traffic, or historical disruption data found."
 
-    context_lines = ["RETRIEVED WEATHER & TRAFFIC INTELLIGENCE:"]
+    context_lines = ["RAG RETRIEVED ROUTE / TRAFFIC / HISTORICAL DISRUPTION INTELLIGENCE:"]
 
     for i, doc in enumerate(retrieved_docs):
         doc_type = doc["metadata"].get("type", "unknown").upper()
@@ -169,8 +173,9 @@ def build_rag_context(retrieved_docs: list[dict]) -> str:
 def run_weather_traffic_agent(state: dict) -> dict:
     """
     Main entry point for this agent in the LangGraph pipeline.
-    Retrieves weather/traffic/drone RAG context based on the
-    user query and shipment route (origin → destination).
+    Retrieves hybrid weather intelligence:
+    - MCP-style live weather observations for current conditions
+    - ChromaDB RAG for traffic, route advisories, and historical patterns
 
     state: LangGraph shared state
     Returns: updated state with rag_context added
@@ -178,7 +183,7 @@ def run_weather_traffic_agent(state: dict) -> dict:
     query = state.get("query", "")
     shipment_data = state.get("shipment_data", {})
 
-    print(f"\n🌤️  [WeatherTrafficAgent] Retrieving RAG context...")
+    print(f"\n🌤️  [WeatherIntelligenceAgent] Running Weather MCP + RAG hybrid retrieval...")
 
     # Build an enhanced query by combining user query with route info
     # This gives more relevant retrieval than using raw query alone
@@ -186,22 +191,47 @@ def run_weather_traffic_agent(state: dict) -> dict:
         origin = shipment_data.get("origin", "")
         destination = shipment_data.get("destination", "")
         mode = shipment_data.get("mode", "")
-        enhanced_query = f"{query} route {origin} to {destination} {mode} delivery"
+        enhanced_query = (
+            f"{query} route {origin} to {destination} {mode} delivery "
+            f"traffic route advisory disruption historical pattern drone threshold"
+        )
     else:
         enhanced_query = query
 
     print(f"   Enhanced query: '{enhanced_query[:100]}'")
 
-    # Retrieve relevant documents (weather + traffic + drone combined)
+    # ---- MCP TOOL CALL: live/current weather ----
+    # This behaves like a tool call in an MCP architecture:
+    # the agent asks a structured weather tool for current route conditions.
+    live_weather = {}
+    if shipment_data:
+        live_weather = get_live_weather_for_route(
+            shipment_data.get("origin", ""),
+            shipment_data.get("destination", "")
+        )
+        print(
+            f"   🌦️ Weather MCP: {live_weather.get('route_weather_alert')} "
+            f"({live_weather.get('route_weather_risk_score')}/100)"
+        )
+
+    # ---- RAG RETRIEVAL: static/semi-static contextual knowledge ----
+    # Retrieve relevant documents (traffic + route + historical disruptions + drone constraints)
     retrieved_docs = retrieve_context(enhanced_query)
 
-    # Also do a targeted weather-only retrieval for more depth
-    weather_docs = retrieve_context(f"weather conditions {shipment_data.get('origin', '')} {shipment_data.get('destination', '')}", filter_type="weather")
+    # Also do targeted traffic and route searches for more depth
+    traffic_docs = retrieve_context(
+        f"traffic congestion route advisory {shipment_data.get('origin', '')} {shipment_data.get('destination', '')}",
+        filter_type="traffic"
+    )
+    route_docs = retrieve_context(
+        f"route options historical disruption {shipment_data.get('origin', '')} {shipment_data.get('destination', '')}",
+        filter_type="route"
+    )
 
     # Combine both retrievals (deduplicate by text)
     seen_texts = set()
     combined_docs = []
-    for doc in retrieved_docs + weather_docs:
+    for doc in retrieved_docs + traffic_docs + route_docs:
         if doc["text"] not in seen_texts:
             seen_texts.add(doc["text"])
             combined_docs.append(doc)
@@ -209,11 +239,23 @@ def run_weather_traffic_agent(state: dict) -> dict:
     # Build formatted context string for LLM
     rag_context = build_rag_context(combined_docs[:6])  # Max 6 docs to avoid context overflow
 
+    # Merge MCP live weather and RAG knowledge into one downstream context.
+    # Downstream agents keep reading "rag_context", so this is backward-compatible.
+    live_weather_context = live_weather.get("summary", "LIVE WEATHER MCP OBSERVATIONS: Not available.")
+    hybrid_context = (
+        f"{live_weather_context}\n\n"
+        f"{rag_context}\n\n"
+        f"HYBRID INTELLIGENCE NOTE: Live/current weather came from Weather MCP tool access. "
+        f"Traffic, route advisories, drone weather policies, and historical disruption patterns came from ChromaDB RAG."
+    )
+
     print(f"   ✅ Retrieved {len(combined_docs)} unique documents")
 
     # Update shared LangGraph state
     return {
         **state,
-        "rag_context": rag_context,
-        "retrieved_docs": combined_docs
+        "rag_context": hybrid_context,
+        "retrieved_docs": combined_docs,
+        "live_weather": live_weather,
+        "weather_mcp_summary": live_weather_context
     }

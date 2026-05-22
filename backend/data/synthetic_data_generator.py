@@ -45,6 +45,51 @@ RISK_LEVELS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 
 
 # ============================================================
+# CURATED DRONE COMPLIANCE TEST SHIPMENTS
+# These records are intentionally designed for jury demos.
+# They cover different DGCA compliance outcomes:
+#   - COMPLIANT drone shipment
+#   - NON_COMPLIANT due to payload > 25 kg
+#   - NON_COMPLIANT due to BVLOS route > 100 km
+#   - NON_COMPLIANT due to hazardous cargo
+#   - Weather-sensitive drone shipment
+# ============================================================
+
+COMPLIANCE_TEST_SHIPMENTS = [
+    (
+        "SHP-9001", "Bangalore", "Chennai", "DroneX", "DRONE",
+        8.5, 80, "IN_TRANSIT", "", None, 0, "LOW",
+        0, 1, 1, "DGCA demo: compliant drone payload within 25kg and route within 100km"
+    ),
+    (
+        "SHP-9002", "Mumbai", "Pune", "DroneX", "DRONE",
+        32.0, 90, "AT_HUB", "", None, 0, "HIGH",
+        1, 1, 0, "DGCA demo: non-compliant payload exceeds 25kg commercial drone limit"
+    ),
+    (
+        "SHP-9003", "Delhi", "Jaipur", "DroneX", "DRONE",
+        12.0, 280, "IN_TRANSIT", "", None, 0, "HIGH",
+        0, 1, 0, "DGCA demo: non-compliant BVLOS route exceeds 100km approval limit"
+    ),
+    (
+        "SHP-9004", "Hyderabad", "Bangalore", "DroneX", "DRONE",
+        5.0, 70, "AT_HUB", "", None, 0, "CRITICAL",
+        0, 0, 0, "DGCA demo: hazardous flammable chemical cargo prohibited for drone transport"
+    ),
+    (
+        "SHP-9005", "Kolkata", "Hyderabad", "DroneX", "DRONE",
+        6.0, 75, "IN_TRANSIT", "", None, 0, "CRITICAL",
+        1, 0, 1, "DGCA demo: weather-sensitive drone shipment during cyclone watch"
+    ),
+    (
+        "SHP-9006", "Ahmedabad", "Jaipur", "DroneX", "DRONE",
+        10.0, 65, "IN_TRANSIT", "", None, 0, "HIGH",
+        1, 0, 1, "DGCA demo: extreme heat may degrade drone battery and require review"
+    ),
+]
+
+
+# ============================================================
 # FUNCTION: Create database tables
 # ============================================================
 
@@ -192,11 +237,21 @@ def populate_database(conn, count=60):
         shipment = generate_shipment(i + 1)
         shipments.append(shipment)
 
+    today = datetime.now()
+    curated_shipments = []
+    for offset, shipment in enumerate(COMPLIANCE_TEST_SHIPMENTS, start=1):
+        shipment_list = list(shipment)
+        shipment_list[8] = (today + timedelta(days=offset)).strftime("%Y-%m-%d")
+        curated_shipments.append(tuple(shipment_list))
+
+    shipments.extend(curated_shipments)
+
     # executemany inserts all records in one efficient batch operation
     cursor.executemany(insert_sql, shipments)
     conn.commit()
 
-    print(f"✅ {count} synthetic shipments inserted into database.")
+    print(f"✅ {count} random synthetic shipments inserted into database.")
+    print(f"✅ {len(curated_shipments)} curated drone compliance demo shipments inserted.")
 
 
 # ============================================================
@@ -223,6 +278,20 @@ def verify_data(conn):
     print("\n📊 Risk Distribution:")
     for level, count in risk_counts:
         print(f"  {level}: {count} shipments")
+
+    cursor.execute("""
+        SELECT id, origin, destination, weight_kg, distance_km, risk_level, drone_eligible, notes
+        FROM shipments
+        WHERE id LIKE 'SHP-900%'
+        ORDER BY id
+    """)
+    demo_rows = cursor.fetchall()
+    print("\n🚁 Drone Compliance Demo Shipments:")
+    print("-" * 90)
+    for row in demo_rows:
+        eligible = "YES" if row[6] else "NO"
+        print(f"  {row[0]} | {row[1]} → {row[2]} | {row[3]}kg | {row[4]}km | Drone Eligible: {eligible} | Risk: {row[5]}")
+        print(f"       {row[7]}")
 
 
 # ============================================================

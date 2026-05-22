@@ -86,10 +86,16 @@ class ChatResponse(BaseModel):
     risk_score: int                      # 0-100 delay risk score
     risk_label: str                      # LOW/MEDIUM/HIGH/CRITICAL
     delay_factors: list                  # List of risk factors
+    live_weather: dict                   # Weather MCP live observations
+    weather_mcp_summary: str             # Human-readable live weather summary
     drone_model: str                     # PURE_DRONE/HYBRID/TRADITIONAL
     drone_feasible: bool                 # Whether drone is viable
     drone_score: int                     # 0-100 drone feasibility score
     drone_recommendation: str           # Drone action recommendation
+    compliance_passed: bool              # DGCA regulatory compliance result
+    compliance_status: str               # COMPLIANT / NON_COMPLIANT / CONDITIONAL
+    compliance_violations: list          # List of DGCA violations if any
+    compliance_summary: str              # Human-readable compliance verdict
     mitigation_plan: str                 # Full mitigation plan
     guardrail_passed: bool               # Whether guardrails passed
     guardrail_issues: list               # Any guardrail flags
