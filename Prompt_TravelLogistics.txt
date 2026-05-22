@@ -1,0 +1,27 @@
+I am participating in an internal Al Hackathon and have 4 hours to build an end-to-end Al solution. Your guidance must be extremely structured, beginner friendly. I will share the use case below. Design and implement a modern, industry-grade Al solution that significantly improves upon a version of this problem that was solved already, the solution should be futuristic and creative. How my app should work: The application should provide a user-friendly interface where users can enter their queries, after which the system retrieves relevant information from both the Vector Database (for unstructured data) and the Structured Database (if applicable), combines this retrieved context with the user's query, sends the enriched prompt to the LLM for processing, and finally displays the generated, context-aware response clearly within the web application. The solution must: Be aligned with current 2026 Al industry standards Include advanced Al architecture Be impressive to a technical jury Demonstrate strong Al engineering concepts (not just a simple chatbot) Be production-style in structure and thinking The solution must include: RAG Embeddings (azure Embedding model provided, Strictly No Hugging face), Vector Database Chroma or FAISS, LangGraph/LangChain for orchestration, Multi-Agent Architecture (Orchestrator agent at the top), Guardrails to prevent hallucination, Reactjs for Ul. SQLite (if structured DB is needed), use the virtual environment already created, API key stored securely in env file 
+Explain: Why we are using each tool/framework What problem it solves For every code block: Add detailed inline comments Explain what each section of the code is doing Explain in beginner-friendly language 
+Jury Impression Requirement: The solution must: Look like a mini production-grade Al system Be scalable in design
+.env file should look like this: 
+GENAI_API_KEY=sk-xxxxx
+GENAI_BASE_URL=https://genailab.tcs.in/
+GENAI_LLM_MODEL=genailab-maas-gpt-4o 
+GENAI_EMBEDDING_MODEL=azure/genailab-maas-text-embedding-3-large
+Refer the testing.py to understand how to connect to llm
+
+Here is my use case:
+Title: Travel and logistics planners face uncertainty due to shipment delays caused by dynamic factors such as weather, traffic, and operational disruptions. Current tracking systems provide status updates but lack predictive capabilities to foresee delays and suggest mitigation strategies. Planners must manually analyze disparate data sources, leading to delayed responses and increased costs. The volume of shipments across multiple modes creates complexity that existing tools cannot efficiently manage. Without predictive insight, companies suffer from increased penalties, customer dissatisfaction, and inefficient resource allocation. There is a strong need for an Al-driven predictive tool that integrates relevant data to forecast shipment delays and recommend contingency plans.
+Data Considerations:
+Requires real-time shipment tracking data from logistics providers, weather data via public APs, and traffic information from transport authorities. Data formats include JSON and streaming APls. Data volume is high with frequent updates.
+Preprocessing involves data normalization, temporal alignment, and anomaly detection. Privacy compliance includes securing shipment identifiers and location data. Synthetic data can simulate delay scenarios with varying conditions for testing. Consider using synthetic or anonymized data where appropriate. Ensure data quality and relevance to the problem context. Consider using synthetic or anonymized data where appropriate. Ensure data quality and relevance to the problem context. Consider using synthetic or anonymized data where appropriate. Ensure data quality and relevance to the problem context.
+Consider using synthetic or anonymized data where appropriate. Ensure data quality and relevance to the problem context.
+SOLUTION EXPECTATIONS
+The application features an interactive dashboard where logistics planners view real-time shipment statuses alongside Al-generated delay risk predictions and suggested contingency actions. Core features include multi-source data integration, delay probability scoring, visualization of risk hotspots, and alert notifications. KPIs include 80% prediction accuracy and 25% reduction in delay impact costs. The GenAl component provides natural language explanations of delay causes and mitigation advice. The prototype enables timely, informed logistics planning and response. Feel free to explore creative solutions that align with the problem context and objectives. Feel free to explore creative solutions that align with the problem context and objectives. Feel free to explore creative solutions that align with the problem context and objectives.
+Feel free to explore creative solutions that align with the problem context and objectives.
+Our Solution Construct:
+Our solution is very futuristic where our logistics planner application will use drone based delivery as primarily while also leveraging traditional delivery where there is a constraint in usage of drones.
+
+Before Implementing any code give me the plan and functional flow with a example conversation
+
+
+Keep separate .py for each agent
+

@@ -1,0 +1,49 @@
+# ============================================================
+# .gitignore — AI Travel Logistics Hackathon
+# ============================================================
+
+# --- Python virtual environment ---
+venv/
+env/
+.venv/
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+
+# --- Environment secrets (NEVER commit API keys) ---
+backend/.env
+
+# --- Database files (generated at runtime) ---
+backend/db/shipments.db
+backend/db/chroma_store/
+
+# --- Python build artifacts ---
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# --- Node / React ---
+frontend/node_modules/
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+logs/
